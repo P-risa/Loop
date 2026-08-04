@@ -1,0 +1,707 @@
+<!DOCTYPE html>
+<html lang="th" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>LoopLink - เปลี่ยนขยะเป็นเงิน แพลตฟอร์มขยะอาหารและท่องเที่ยวเชิงอนุรักษ์</title>
+
+  <!-- PWA & Mobile Web App Meta Tags -->
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#00E676">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="LoopLink">
+  <link rel="apple-touch-icon" href="https://img.icons8.com/color/192/000000/recycle.png">
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;600;700&family=Prompt:wght@300;400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <!-- Canvas Confetti -->
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+  <!-- QR Code Generator -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <!-- Canvas for Confetti Animations -->
+  <canvas id="confetti-canvas"></canvas>
+
+  <!-- Navigation Bar -->
+  <header class="app-header">
+    <div class="header-container">
+      <div class="brand-logo" id="brand-home-btn">
+        <div class="logo-icon-wrapper">
+          <i data-lucide="repeat" class="spin-icon"></i>
+        </div>
+        <div class="brand-text">
+          <span class="brand-name">Loop<span class="brand-accent">Link</span></span>
+          <span class="brand-tagline">Circular Organic Economy</span>
+        </div>
+      </div>
+
+      <!-- Top Impact Metrics Bar -->
+      <div class="header-metrics">
+        <div class="metric-chip">
+          <i data-lucide="recycle" class="text-green"></i>
+          <span>ขยะหมุนเวียนรวม: <strong id="total-waste-metric">1,420</strong> กก.</span>
+        </div>
+        <div class="metric-chip">
+          <i data-lucide="leaf" class="text-emerald"></i>
+          <span>ลด CO₂ รวม: <strong id="total-co2-metric">3.55</strong> ตัน</span>
+        </div>
+        <div class="metric-chip points-chip">
+          <i data-lucide="award" class="text-amber"></i>
+          <span>LoopPoints: <strong id="user-points-display">350</strong> พอยท์</span>
+        </div>
+      </div>
+
+      <!-- Header Actions -->
+      <div class="header-actions">
+        <!-- Theme Toggle -->
+        <button id="theme-toggle" class="btn-icon" title="สลับธีม สว่าง/มืด" aria-label="Toggle Theme">
+          <i data-lucide="sun" class="sun-icon"></i>
+          <i data-lucide="moon" class="moon-icon"></i>
+        </button>
+
+        <!-- User Profile Quick View / Register Button -->
+        <button id="open-profile-btn" class="user-profile-badge btn-clickable" title="แก้ไขโปรไฟล์ / เลือกบทบาท">
+          <div class="avatar" id="header-user-avatar">LL</div>
+          <div class="profile-info-text">
+            <span class="profile-name" id="header-user-name">ผู้ใช้งาน LoopLink</span>
+            <span class="profile-role-badge" id="header-role-badge">🏢 โรงแรม/ร้านอาหาร</span>
+          </div>
+          <i data-lucide="chevron-down" style="width:14px;"></i>
+        </button>
+      </div>
+    </div>
+
+    <!-- Sub-Navbar / Role Switcher Tabs (Mobile Optimized Scrollable) -->
+    <nav class="role-nav">
+      <div class="nav-container">
+        <button class="nav-tab active" data-target="business-portal">
+          <i data-lucide="building-2"></i>
+          <span>1. ผู้ประกอบการ</span>
+          <span class="badge badge-seller">ร้าน/โรงแรม</span>
+        </button>
+
+        <button class="nav-tab" data-target="farmer-portal">
+          <i data-lucide="tractor"></i>
+          <span>2. เกษตรกร</span>
+          <span class="badge badge-farmer">ซื้อราคาถูก</span>
+        </button>
+
+        <button class="nav-tab" data-target="tourist-portal">
+          <i data-lucide="mountain"></i>
+          <span>3. นักท่องเที่ยว</span>
+          <span class="badge badge-tourist">สะสมแต้ม</span>
+        </button>
+
+        <button class="nav-tab" data-target="rewards-portal">
+          <i data-lucide="ticket"></i>
+          <span>4. แลกส่วนลด</span>
+          <span class="badge badge-reward">คูปองส่วนลด</span>
+        </button>
+      </div>
+    </nav>
+  </header>
+
+  <!-- Main Content Container -->
+  <main class="main-content">
+    
+    <!-- ========================================== -->
+    <!-- PORTAL 1: BUSINESS / SELLER PORTAL -->
+    <!-- ========================================== -->
+    <section id="business-portal" class="portal-page active">
+      <div class="portal-hero business-hero">
+        <div class="hero-text">
+          <div class="hero-badge"><i data-lucide="sparkles"></i> เปลี่ยนขยะอาหารให้เป็นเงินรายได้</div>
+          <h1>พื้นที่ผู้ประกอบการ: ร้านอาหาร • โรงแรม • ห้างสรรพสินค้า</h1>
+          <p>เปิดช่องทางขายเศษวัตถุดิบ เศษอาหารจากการประกอบอาหาร และอาหารเหลือทานในราคาประหยัด ให้เกษตรกรนำไปทำปุ๋ยหมัก หรืออาหารสัตว์</p>
+        </div>
+        <div class="hero-action">
+          <button class="btn btn-primary btn-lg" id="open-add-waste-modal">
+            <i data-lucide="plus-circle"></i>
+            ลงประกาศขายเศษอาหารใหม่
+          </button>
+        </div>
+      </div>
+
+      <!-- Seller Bank Account Chip Card -->
+      <div class="card bank-account-card mb-4">
+        <div class="card-body flex-between">
+          <div class="bank-info-wrapper">
+            <div class="bank-icon-box">
+              <i data-lucide="building-2" class="text-green"></i>
+            </div>
+            <div>
+              <span class="bank-label">บัญชีธนาคารสำหรับรับเงินจากการขายขยะอาหาร:</span>
+              <h3 class="bank-details-text" id="seller-bank-info-display">
+                🏦 ธนาคารกสิกรไทย • เลขที่ 123-4-56789-0 (ชื่อบัญชี: บจก. เซ็นทารากรุ๊ป)
+              </h3>
+            </div>
+          </div>
+          <button class="btn btn-secondary btn-sm" id="btn-edit-bank-account">
+            <i data-lucide="edit-3"></i> แก้ไขบัญชีธนาคาร
+          </button>
+        </div>
+      </div>
+
+      <!-- Seller Dashboard Overview -->
+      <div class="dashboard-stats-grid">
+        <div class="stat-card">
+          <div class="stat-icon bg-green-light"><i data-lucide="shopping-bag" class="text-green"></i></div>
+          <div class="stat-info">
+            <span class="stat-label">รายการที่กำลังประกาศ</span>
+            <strong class="stat-value" id="active-listings-count">0</strong>
+          </div>
+        </div>
+
+        <div class="stat-card">
+          <div class="stat-icon bg-emerald-light"><i data-lucide="weight" class="text-emerald"></i></div>
+          <div class="stat-info">
+            <span class="stat-label">เศษอาหารที่ขายแล้ว (กก.)</span>
+            <strong class="stat-value" id="seller-weight-recycled">480 กก.</strong>
+          </div>
+        </div>
+
+        <div class="stat-card">
+          <div class="stat-icon bg-amber-light"><i data-lucide="coins" class="text-amber"></i></div>
+          <div class="stat-info">
+            <span class="stat-label">รายได้รวมจากการขายขยะ</span>
+            <strong class="stat-value" id="seller-total-earnings">฿ 4,800</strong>
+          </div>
+        </div>
+
+        <div class="stat-card">
+          <div class="stat-icon bg-blue-light"><i data-lucide="clock" class="text-blue"></i></div>
+          <div class="stat-info">
+            <span class="stat-label">สถานะการรับวัตถุดิบ</span>
+            <strong class="stat-value text-green">เปิดรับปกติ</strong>
+          </div>
+        </div>
+      </div>
+
+      <!-- Seller Listing Table & Active Items -->
+      <div class="card content-card">
+        <div class="card-header flex-between">
+          <div>
+            <h2><i data-lucide="list"></i> รายการเศษอาหารและสถานะสินค้าของร้านคุณ</h2>
+            <p class="subtitle">อัปเดตสถานะการจัดส่ง (พร้อมส่ง • จองแล้ว • ส่งแล้ว) ให้เกษตรกรทราบ</p>
+          </div>
+          <button class="btn btn-secondary" id="btn-refresh-seller-list">
+            <i data-lucide="rotate-cw"></i> อัปเดตรายการ
+          </button>
+        </div>
+
+        <div class="card-body">
+          <div class="table-responsive">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>ประเภทเศษอาหาร</th>
+                  <th>ร้าน / โรงแรม</th>
+                  <th>ปริมาณ (กก.)</th>
+                  <th>ราคา (บาท/กก.)</th>
+                  <th>ราคารวม</th>
+                  <th>เวลารับสินค้า (Pickup Deadline)</th>
+                  <th>สถานะสินค้า</th>
+                  <th>อัปเดตสถานะ / จัดการ</th>
+                </tr>
+              </thead>
+              <tbody id="seller-listings-tbody">
+                <!-- Populated dynamically via JS -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================== -->
+    <!-- PORTAL 2: FARMER / MARKETPLACE PORTAL -->
+    <!-- ========================================== -->
+    <section id="farmer-portal" class="portal-page">
+      <div class="portal-hero farmer-hero">
+        <div class="hero-text">
+          <div class="hero-badge"><i data-lucide="tractor"></i> เศษอาหารคุณภาพดี ราคาประหยัดสำหรับฟาร์ม</div>
+          <h1>ตลาดเศษอาหารสำหรับเกษตรกร & ฟาร์ม</h1>
+          <p>เลือกซื้อเศษผัก เศษแป้ง เศษอาหารราคาถูกใกล้ฟาร์มคุณ มีระยะทางบอกชัดเจน พร้อมติดตามประวัติการสั่งซื้อของคุณได้ตลอดเวลา</p>
+        </div>
+      </div>
+
+      <!-- Farmer Sub-Tab Switcher (Marketplace vs My Purchases) -->
+      <div class="farmer-subtabs mb-4">
+        <button class="subtab-btn active" id="subtab-marketplace">
+          <i data-lucide="store"></i> ตลาดเศษอาหารพร้อมจำหน่าย
+        </button>
+        <button class="subtab-btn" id="subtab-my-purchases">
+          <i data-lucide="shopping-bag"></i> ประวัติการซื้อของฉัน (<span id="my-purchases-count">0</span>)
+        </button>
+      </div>
+
+      <!-- SECTION A: FARMER MARKETPLACE -->
+      <div id="farmer-marketplace-section">
+        <!-- Location & Filter Bar -->
+        <div class="card filter-card">
+          <div class="filter-grid">
+            <!-- Location Simulator -->
+            <div class="filter-group">
+              <label for="farm-location-select"><i data-lucide="map-pin" class="text-green"></i> เลือกตำแหน่งฟาร์มของคุณ:</label>
+              <select id="farm-location-select" class="form-select">
+                <option value="bkk-sukhumvit">ฟาร์มสุขุมวิท - กรุงเทพฯ (เขตวัฒนา)</option>
+                <option value="bkk-bangna">ฟาร์มเกษตรบางนา - กรุงเทพฯ</option>
+                <option value="chiangmai-maejo">ฟาร์มอินทรีย์แม่โจ้ - เชียงใหม่</option>
+                <option value="khaoyai-pakchong">ฟาร์มปุ๋ยหมักปากช่อง - นครราชสีมา (เขาใหญ่)</option>
+                <option value="phuket-kathu">ฟาร์มกะทู้ - ภูเก็ต</option>
+              </select>
+            </div>
+
+            <!-- Waste Category Filter -->
+            <div class="filter-group">
+              <label for="category-filter"><i data-lucide="filter"></i> ประเภทเศษอาหาร:</label>
+              <select id="category-filter" class="form-select">
+                <option value="all">ทั้งหมด ทุกประเภท</option>
+                <option value="veggie">🥦 เศษผัก / ผลไม้</option>
+                <option value="grain">🌾 เศษแป้ง / ข้าว / เบเกอรี่</option>
+                <option value="mixed">🍲 เศษอาหารรวม</option>
+                <option value="raw">🥩 เศษวัตถุดิบห้องครัว</option>
+              </select>
+            </div>
+
+            <!-- Max Distance Radius -->
+            <div class="filter-group">
+              <label for="distance-range"><i data-lucide="navigation"></i> ระยะห่างไม่เกิน: <strong id="distance-val-display">20 กม.</strong></label>
+              <input type="range" id="distance-range" min="1" max="50" value="20" class="form-range">
+            </div>
+
+            <!-- Sort Filter -->
+            <div class="filter-group">
+              <label for="sort-select"><i data-lucide="arrow-up-down"></i> เรียงตาม:</label>
+              <select id="sort-select" class="form-select">
+                <option value="distance-asc">📍 ใกล้ฟาร์มที่สุดก่อน</option>
+                <option value="price-asc">💰 ราคาต่อ กก. ถูกที่สุดก่อน</option>
+                <option value="weight-desc">⚖️ ปริมาณขยะมากที่สุดก่อน</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <!-- Marketplace Listings Grid -->
+        <div class="marketplace-header flex-between">
+          <h2><i data-lucide="store"></i> รายการเศษอาหารพร้อมจำหน่าย (<span id="marketplace-count">0</span> รายการ)</h2>
+          <span class="freshness-tip"><i data-lucide="sparkles" class="text-amber"></i> มีเวลารับสินค้าชัดเจน เพื่อวัตถุดิบที่สดใหม่ที่สุด</span>
+        </div>
+
+        <div class="waste-grid" id="marketplace-listings-grid">
+          <!-- Rendered by JS -->
+        </div>
+      </div>
+
+      <!-- SECTION B: FARMER MY PURCHASES HISTORY -->
+      <div id="farmer-history-section" class="hidden">
+        <div class="card content-card">
+          <div class="card-header flex-between">
+            <div>
+              <h2><i data-lucide="shopping-bag" class="text-green"></i> ประวัติการสั่งซื้อและสถานะการไปรับเศษอาหารของคุณ</h2>
+              <p class="subtitle">ตรวจสอบรายการที่จองไว้ ที่อยู่สำหรับไปรับสินค้า และยืนยันเมื่อไปรับเสร็จสิ้น</p>
+            </div>
+          </div>
+          <div class="card-body">
+            <div class="table-responsive">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>วันที่/เวลาสั่งซื้อ</th>
+                    <th>รายการเศษอาหาร</th>
+                    <th>โรงแรม / ร้านค้าผู้ขาย</th>
+                    <th>ปริมาณ & ราคารวม</th>
+                    <th>ระยะทาง & สถานที่รับสินค้า</th>
+                    <th>สถานะการรับสินค้า</th>
+                    <th>การดำเนินการ</th>
+                  </tr>
+                </thead>
+                <tbody id="farmer-history-tbody">
+                  <!-- Rendered dynamically by JS -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- ========================================== -->
+    <!-- PORTAL 3: ECO-TOURIST / ZERO-WASTE PORTAL -->
+    <!-- ========================================== -->
+    <section id="tourist-portal" class="portal-page">
+      <div class="portal-hero tourist-hero">
+        <div class="hero-text">
+          <div class="hero-badge"><i data-lucide="trees"></i> ท่องเที่ยวไร้ขยะ (Zero-Waste Tourism)</div>
+          <h1>นำของขึ้นไปทานเท่าไร นำกลับลงมาให้ครบ</h1>
+          <p>แนบรูปสิ่งของ/บรรจุภัณฑ์ที่พกขึ้นไปท่องเที่ยว และถ่ายรูปยืนยันขากลับลงมาเมื่อนำขยะกลับครบถ้วน รับแต้มสะสม <strong>LoopPoints</strong> ไปเป็นส่วนลดโรงแรมและร้านอาหาร!</p>
+        </div>
+      </div>
+
+      <!-- Tourist Flow Steps -->
+      <div class="tourist-flow-grid">
+        <!-- Step 1: Check-in / Start Trip -->
+        <div class="card flow-card">
+          <div class="flow-header">
+            <span class="flow-step-number">1</span>
+            <div>
+              <h3><i data-lucide="upload-cloud"></i> เช็คอิน ขาขึ้น / ก่อนเดินทาง</h3>
+              <p>แนบรูปถ่ายบรรจุภัณฑ์ ขนม ขวดน้ำ หรือของใช้ที่พกขึ้นไป</p>
+            </div>
+          </div>
+
+          <div class="flow-body">
+            <div class="drop-zone" id="checkin-dropzone">
+              <i data-lucide="camera" class="drop-icon"></i>
+              <p>คลิกเพื่อเลือกรูป หรือ ลากรูปสัมภาระ/ของกินมาวางที่นี่</p>
+              <span class="drop-hint">(ตัวอย่าง: ขวดน้ำ 2 ขวด, ถุงขนม 3 ซอง, ผ้าเย็น 1 ซอง)</span>
+              <input type="file" id="checkin-file-input" accept="image/*" class="file-input-hidden">
+            </div>
+
+            <!-- Uploaded Items Preview List -->
+            <div class="item-tags-container hidden" id="checkin-items-preview">
+              <h4><i data-lucide="check-square" class="text-green"></i> รายการสิ่งของที่ลงทะเบียนไว้:</h4>
+              <div class="tags-wrapper" id="checkin-tags-wrapper"></div>
+            </div>
+
+            <button class="btn btn-primary w-100 mt-3" id="btn-save-checkin" disabled>
+              <i data-lucide="save"></i> บันทึกข้อมูลขาขึ้น (เริ่มทริป)
+            </button>
+          </div>
+        </div>
+
+        <!-- Step 2: Check-out / Return Trip -->
+        <div class="card flow-card">
+          <div class="flow-header">
+            <span class="flow-step-number">2</span>
+            <div>
+              <h3><i data-lucide="check-circle-2"></i> เช็คเอาท์ ขากลับ / ลงจากเขา</h3>
+              <p>แนบรูปถ่ายขยะและสิ่งของที่นำกลับลงมาเพื่อรับการตรวจสอบ</p>
+            </div>
+          </div>
+
+          <div class="flow-body">
+            <div class="drop-zone" id="checkout-dropzone">
+              <i data-lucide="scan-line" class="drop-icon"></i>
+              <p>คลิกเพื่อเลือกรูปขยะที่นำกลับลงมา</p>
+              <span class="drop-hint">ระบบจะเปรียบเทียบรูปสัมภาระขาขึ้นและขากลับ</span>
+              <input type="file" id="checkout-file-input" accept="image/*" class="file-input-hidden">
+            </div>
+
+            <div class="item-tags-container hidden" id="checkout-items-preview">
+              <h4><i data-lucide="scan" class="text-emerald"></i> ผลการตรวจรับรองขยะนำกลับ:</h4>
+              <div class="tags-wrapper" id="checkout-tags-wrapper"></div>
+            </div>
+
+            <button class="btn btn-emerald w-100 mt-3" id="btn-verify-return" disabled>
+              <i data-lucide="award"></i> ยืนยันขยะครบถ้วน & รับแต้มส่วนลด
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Active Trips & History -->
+      <div class="card content-card mt-4">
+        <div class="card-header">
+          <h2><i data-lucide="history"></i> ประวัติกิจกรรมท่องเที่ยวไร้ขยะของคุณ</h2>
+        </div>
+        <div class="card-body">
+          <div class="table-responsive">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>วันที่/เวลา</th>
+                  <th>สถานที่ / ทริป</th>
+                  <th>รายการของขาขึ้น</th>
+                  <th>ขยะขากลับ</th>
+                  <th>ผลการตรวจสอบ</th>
+                  <th>พอยท์ที่ได้รับ</th>
+                </tr>
+              </thead>
+              <tbody id="tourist-history-tbody">
+                <!-- JS populated -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================== -->
+    <!-- PORTAL 4: REWARDS & COUPON REDEMPTION -->
+    <!-- ========================================== -->
+    <section id="rewards-portal" class="portal-page">
+      <div class="portal-hero rewards-hero">
+        <div class="hero-text">
+          <div class="hero-badge"><i data-lucide="gift"></i> สิทธิพิเศษสำหรับนักอนุรักษ์</div>
+          <h1>ศูนย์รวมคูปองส่วนลดร้านอาหาร & โรงแรมพันธมิตร</h1>
+          <p>ใช้แต้ม <strong>LoopPoints</strong> ที่ได้จากการร่วมดูแลสิ่งแวดล้อม แลกรับคูปองส่วนลดสำหรับรับประทานอาหารและเข้าพักในโรงแรมชั้นนำ</p>
+        </div>
+        <div class="points-balance-card">
+          <span class="balance-title">แต้มสะสมคงเหลือ</span>
+          <div class="balance-amount">
+            <i data-lucide="award" class="text-amber"></i>
+            <strong id="rewards-points-balance">350</strong>
+            <span>Points</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Rewards Catalog Grid -->
+      <div class="rewards-grid" id="rewards-catalog-grid">
+        <!-- Rendered dynamically by JS -->
+      </div>
+
+      <!-- Redeemed Coupons Active Section -->
+      <div class="card content-card mt-5">
+        <div class="card-header">
+          <h2><i data-lucide="qr-code"></i> คูปองส่วนลดที่คุณแลกรับไว้ (พร้อมใช้งาน)</h2>
+        </div>
+        <div class="card-body">
+          <div class="coupons-grid" id="my-coupons-grid">
+            <!-- Rendered by JS -->
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ========================================== -->
+  <!-- MODAL DIALOGS -->
+  <!-- ========================================== -->
+
+  <!-- Modal 0: User Registration & Profile Setup -->
+  <div class="modal-backdrop hidden" id="modal-profile-register">
+    <div class="modal-dialog modal-lg">
+      <div class="modal-header">
+        <h3><i data-lucide="user-check" class="text-green"></i> แก้ไขโปรไฟล์ & เลือกบทบาทผู้ใช้งาน</h3>
+        <button class="modal-close-btn" data-close="modal-profile-register">&times;</button>
+      </div>
+
+      <form id="form-profile-register" class="modal-form">
+        <div class="form-row">
+          <div class="form-group">
+            <label for="reg-user-name">ชื่อผู้ใช้งาน / ชื่อองค์กร *</label>
+            <input type="text" id="reg-user-name" class="form-input" placeholder="เช่น บจก. เซ็นทารากรุ๊ป หรือ สมชาย ฟาร์มสุข" required>
+          </div>
+          <div class="form-group">
+            <label for="reg-user-phone">เบอร์โทรศัพท์ติดต่อ *</label>
+            <input type="tel" id="reg-user-phone" class="form-input" placeholder="เช่น 081-234-5678" required>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>เลือกบทบาทหลักของคุณในระบบ LoopLink *</label>
+          <div class="role-cards-selector">
+            <label class="role-option-card active" id="role-card-business">
+              <input type="radio" name="reg-role" value="business" checked>
+              <div class="role-card-content">
+                <i data-lucide="building-2" class="text-blue"></i>
+                <div>
+                  <strong>🏢 โรงแรม / ร้านอาหาร / ห้างสรรพสินค้า</strong>
+                  <p>ต้องการขายขยะอาหาร / เศษวัตถุดิบ เพื่อเปลี่ยนเป็นเงินรายได้</p>
+                </div>
+              </div>
+            </label>
+
+            <label class="role-option-card" id="role-card-farmer">
+              <input type="radio" name="reg-role" value="farmer">
+              <div class="role-card-content">
+                <i data-lucide="tractor" class="text-green"></i>
+                <div>
+                  <strong>🌾 เกษตรกร / เจ้าของฟาร์ม</strong>
+                  <p>ต้องการซื้อเศษอาหารราคาประหยัดสำหรับปุ๋ยหมัก หรืออาหารสัตว์</p>
+                </div>
+              </div>
+            </label>
+
+            <label class="role-option-card" id="role-card-tourist">
+              <input type="radio" name="reg-role" value="tourist">
+              <div class="role-card-content">
+                <i data-lucide="mountain" class="text-amber"></i>
+                <div>
+                  <strong>🥾 นักท่องเที่ยวเชิงอนุรักษ์</strong>
+                  <p>ต้องการลงทะเบียนขยะเพื่อรับแต้มสะสม LoopPoints แลกส่วนลด</p>
+                </div>
+              </div>
+            </label>
+          </div>
+        </div>
+
+        <!-- Section for Business / Hotel: Bank Account Setup -->
+        <div id="bank-account-setup-box" class="form-section-box">
+          <h4 class="form-section-title"><i data-lucide="credit-card" class="text-green"></i> ข้อมูลบัญชีธนาคารสำหรับรับเงินจากการขาย (สำหรับโรงแรม/ร้านค้า)</h4>
+          <div class="form-row">
+            <div class="form-group">
+              <label for="reg-bank-name">ธนาคาร *</label>
+              <select id="reg-bank-name" class="form-select">
+                <option value="ธนาคารกสิกรไทย (KBank)">ธนาคารกสิกรไทย (KBank)</option>
+                <option value="ธนาคารไทยพาณิชย์ (SCB)">ธนาคารไทยพาณิชย์ (SCB)</option>
+                <option value="ธนาคารกรุงเทพ (BBL)">ธนาคารกรุงเทพ (BBL)</option>
+                <option value="ธนาคารกรุงไทย (KTB)">ธนาคารกรุงไทย (KTB)</option>
+                <option value="พร้อมเพย์ (PromptPay)">พร้อมเพย์ (PromptPay)</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="reg-bank-number">เลขที่บัญชี / เบอร์พร้อมเพย์ *</label>
+              <input type="text" id="reg-bank-number" class="form-input" placeholder="เช่น 123-4-56789-0">
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="reg-bank-account-name">ชื่อบัญชีรับเงิน *</label>
+            <input type="text" id="reg-bank-account-name" class="form-input" placeholder="เช่น บจก. เซ็นทารากรุ๊ป">
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-close="modal-profile-register">ยกเลิก</button>
+          <button type="submit" class="btn btn-primary"><i data-lucide="check"></i> บันทึกข้อมูลโปรไฟล์</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal 1: Add Food Waste (Seller) -->
+  <div class="modal-backdrop hidden" id="modal-add-waste">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h3><i data-lucide="plus-circle" class="text-green"></i> ลงประกาศขายเศษอาหาร / ขยะวัตถุดิบ</h3>
+        <button class="modal-close-btn" data-close="modal-add-waste">&times;</button>
+      </div>
+
+      <form id="form-add-waste" class="modal-form">
+        <div class="form-group">
+          <label for="input-business-name">ชื่อร้านอาหาร / โรงแรม / ห้างสรรพสินค้า *</label>
+          <input type="text" id="input-business-name" class="form-input" placeholder="เช่น โรงแรมเซ็นทารากรุ๊ป หรือ ร้านครัวสวนแก้ว" required>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="input-waste-category">ประเภทเศษอาหาร *</label>
+            <select id="input-waste-category" class="form-select" required>
+              <option value="veggie">🥦 เศษผัก / เศษผลไม้</option>
+              <option value="grain">🌾 เศษแป้ง / ข้าว / เบเกอรี่</option>
+              <option value="mixed">🍲 เศษอาหารรวม (Post-consumer)</option>
+              <option value="raw">🥩 เศษวัตถุดิบห้องครัว (Pre-consumer)</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="input-waste-weight">น้ำหนักรวม (กิโลกรัม) *</label>
+            <input type="number" id="input-waste-weight" class="form-input" min="1" step="0.5" placeholder="เช่น 12" required>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="input-price-per-kg">ราคาขาย (บาท / กิโลกรัม) *</label>
+            <input type="number" id="input-price-per-kg" class="form-input" min="0" step="1" placeholder="เช่น 10" required>
+          </div>
+
+          <div class="form-group">
+            <label for="input-pickup-hours">มารับสินค้าได้ภายใน (ชั่วโมง) *</label>
+            <select id="input-pickup-hours" class="form-select">
+              <option value="4">4 ชั่วโมง (สดใหม่ที่สุด)</option>
+              <option value="12" selected>12 ชั่วโมง (ภายในวันนี้)</option>
+              <option value="24">24 ชั่วโมง (ภายใน 1 วัน)</option>
+              <option value="48">48 ชั่วโมง (วัตถุดิบแห้ง/หมัก)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="input-business-location">สถานที่ตั้ง / ที่อยู่สำหรับรับสินค้า *</label>
+          <input type="text" id="input-business-location" class="form-input" placeholder="เช่น 99/1 ถ.สุขุมวิท 24 แขวงคลองตัน เขตคลองเตย กรุงเทพฯ" required>
+        </div>
+
+        <div class="form-group">
+          <label for="input-waste-description">รายละเอียดเพิ่มเติม (เช่น เหมาะทำปุ๋ยหมัก หรืออาหารหมู)</label>
+          <textarea id="input-waste-description" class="form-textarea" rows="2" placeholder="รายละเอียด เช่น เศษผักสดล้างสะอาด ไม่มีถุงพลาสติกเจือปน"></textarea>
+        </div>
+
+        <!-- Calculated Summary Box -->
+        <div class="modal-calc-box">
+          <div class="calc-row">
+            <span>ราคารวมทั้งหมด:</span>
+            <strong class="text-green text-lg" id="calc-total-price">฿ 0</strong>
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-close="modal-add-waste">ยกเลิก</button>
+          <button type="submit" class="btn btn-primary"><i data-lucide="check"></i> ยืนยันลงประกาศ</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal 2: Buy Waste / Reserve (Farmer) -->
+  <div class="modal-backdrop hidden" id="modal-buy-waste">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h3><i data-lucide="shopping-cart" class="text-green"></i> ยืนยันคำสั่งซื้อ / จองเศษอาหาร</h3>
+        <button class="modal-close-btn" data-close="modal-buy-waste">&times;</button>
+      </div>
+
+      <div class="modal-body" id="buy-waste-modal-body">
+        <!-- JS rendered content -->
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-close="modal-buy-waste">ปิดหน้าต่าง</button>
+        <button type="button" class="btn btn-primary" id="btn-confirm-purchase">
+          <i data-lucide="check-circle"></i> ยืนยันการสั่งซื้อ & ดูสถานที่รับสินค้า
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal 3: Route Map Simulation -->
+  <div class="modal-backdrop hidden" id="modal-route-map">
+    <div class="modal-dialog modal-lg">
+      <div class="modal-header">
+        <h3><i data-lucide="map" class="text-emerald"></i> เส้นทางและระยะห่างจากฟาร์มของคุณ</h3>
+        <button class="modal-close-btn" data-close="modal-route-map">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="simulated-map-container" id="simulated-map">
+          <!-- Map canvas graphics rendered via CSS & JS -->
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal 4: View QR Coupon -->
+  <div class="modal-backdrop hidden" id="modal-qr-coupon">
+    <div class="modal-dialog text-center">
+      <div class="modal-header">
+        <h3><i data-lucide="qr-code" class="text-amber"></i> คูปองส่วนลดสำหรับใช้งาน</h3>
+        <button class="modal-close-btn" data-close="modal-qr-coupon">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="qr-coupon-wrapper">
+          <h4 id="qr-coupon-title" class="text-green mb-2">ส่วนลดพิเศษ</h4>
+          <p id="qr-coupon-vendor" class="text-muted mb-3">โรงแรมพาร์ทเนอร์</p>
+          <div id="qrcode-canvas" class="qrcode-box"></div>
+          <p class="qr-code-text mt-3">แสดง QR Code นี้กับพนักงานที่ร้านเพื่อรับส่วนลด</p>
+          <div class="coupon-code-chip" id="qr-coupon-code-text">LOOP-88392</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Notification Toast Container -->
+  <div class="toast-container" id="toast-container"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>

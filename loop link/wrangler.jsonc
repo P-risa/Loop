@@ -1,0 +1,19 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "looplink-webapp",
+  "main": "_worker.js",
+  "compatibility_date": "2026-08-04",
+  "compatibility_flags": [
+    "nodejs_compat"
+  ],
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "looplink_d1",
+      "database_id": "YOUR_CLOUDFLARE_D1_DATABASE_ID"
+    }
+  ],
+  "site": {
+    "bucket": "./"
+  }
+}

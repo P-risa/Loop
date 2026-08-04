@@ -1,0 +1,26 @@
+{
+  "name": "looplink-webapp",
+  "version": "1.0.0",
+  "description": "LoopLink - Circular Economy Organic Waste Exchange WebApp on Cloudflare Pages & D1 Database",
+  "main": "_worker.js",
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler pages deploy .",
+    "db:create": "wrangler d1 create looplink_d1",
+    "db:init": "wrangler d1 execute looplink_d1 --file=./schema.sql",
+    "db:init-remote": "wrangler d1 execute looplink_d1 --remote --file=./schema.sql"
+  },
+  "keywords": [
+    "looplink",
+    "cloudflare",
+    "cloudflare-pages",
+    "cloudflare-d1",
+    "circular-economy",
+    "food-waste"
+  ],
+  "author": "LoopLink Team",
+  "license": "MIT",
+  "devDependencies": {
+    "wrangler": "^3.0.0"
+  }
+}
